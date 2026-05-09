@@ -1,0 +1,37 @@
+stages:
+  - build
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  NODE_VERSION: "20"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .m2/repository
+    - frontend/node_modules
+
+build-backend:
+  stage: build
+  image: maven:3.9-eclipse-temurin-17
+  before_script:
+    - cd backend
+  script:
+    - mvn verify
+  only:
+    - main
+    - master
+    - merge_requests
+
+build-frontend:
+  stage: build
+  image: node:20-alpine
+  before_script:
+    - cd frontend
+  script:
+    - npm ci
+    - npm run build
+  only:
+    - main
+    - master
+    - merge_requests
