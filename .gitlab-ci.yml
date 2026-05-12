@@ -1,0 +1,34 @@
+stages:
+  - build
+  - test
+
+backend-build:
+  stage: build
+  image: maven:3.9-eclipse-temurin-17
+  cache:
+    key: maven-cache
+    paths:
+      - .m2/repository/
+  script:
+    - cd backend
+    - mvn verify -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
+  only:
+    - main
+    - master
+    - merge_requests
+
+frontend-build:
+  stage: build
+  image: node:20-alpine
+  cache:
+    key: node-cache
+    paths:
+      - frontend/node_modules/
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  only:
+    - main
+    - master
+    - merge_requests
